@@ -8,12 +8,15 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import secrets
 import time
 from dataclasses import dataclass, field
 from typing import Any, Protocol
 
 import httpx
+
+_MALFORMED_CALL = re.compile(r"invalid character|error parsing tool call|unexpected end of JSON", re.I)
 
 
 @dataclass
@@ -135,7 +138,15 @@ class OllamaChat:
             "model": self.model, "messages": self._to_ollama(messages), "tools": tools, "stream": False,
             "options": {"temperature": 0, "seed": 0, "num_ctx": self.num_ctx},
         })
-        r.raise_for_status()
+        if r.status_code == 500 and _MALFORMED_CALL.search(r.text):
+            # The model wrote a tool call Ollama could not parse (e.g. `"a" + "b"` inside JSON).
+            # That is the model's mistake: hand it back as a tool error so the loop can recover.
+            err = r.json().get("error", r.text)[:300]
+            return ChatResult("", [ToolCall(new_call_id(), "malformed_tool_call", {}, "{}",
+                                            f"your tool call was not valid JSON ({err}); "
+                                            "call the tool again with plain JSON string values")])
+        if r.status_code >= 400:
+            raise RuntimeError(f"ollama {r.status_code}: {r.text[:500]}")
         data = r.json()
         used = data.get("prompt_eval_count", 0)
         if used >= self.num_ctx - 16:

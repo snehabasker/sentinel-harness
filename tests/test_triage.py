@@ -178,3 +178,43 @@ def test_strip_header_edge_cases():
     assert strip_header("package x;\n") == ("package x;\n", 1)            # no header
     assert strip_header("/* never closed\nfoo\n") == ("/* never closed\nfoo\n", 1)
     assert strip_header("") == ("", 1)
+
+
+def test_ollama_malformed_tool_call_is_recoverable(bench):
+    replies = iter([
+        httpx.Response(500, json={"error": "invalid character '+' after object key:value pair"}),
+        httpx.Response(200, json={"message": {"role": "assistant", "content": "", "tool_calls": [
+            {"function": {"name": "submit_verdict", "arguments": {
+                "verdict": "true_positive", "confidence": 0.8, "reasoning": "tainted header to sink"}}}]},
+            "prompt_eval_count": 10, "eval_count": 5}),
+    ])
+    chat = OllamaChat("m", host="http://o", transport=httpx.MockTransport(lambda r: next(replies)))
+    out, transcript = _run(bench, chat)
+    assert (out.status, out.verdict, out.tool_errors) == ("ok", "true_positive", 1)
+    assert "not valid JSON" in [m for m in transcript if m["role"] == "tool"][0]["content"]
+
+
+def test_ollama_other_server_errors_still_fail_safe(bench):
+    chat = OllamaChat("m", host="http://o",
+                      transport=httpx.MockTransport(lambda r: httpx.Response(500, text="model crashed")))
+    out, _ = _run(bench, chat)
+    assert (out.status, out.decision) == ("model_error", "keep") and "model crashed" in out.error
+
+
+def test_every_category_has_a_playbook_of_the_right_kind():
+    from sentinel.benchmark import CATEGORY_CWE
+    from sentinel.triage import PLAYBOOKS
+
+    assert set(PLAYBOOKS) == set(CATEGORY_CWE)
+    for cat in ("hash", "crypto", "weakrand", "securecookie"):
+        assert "data flow is IRRELEVANT" in PLAYBOOKS[cat]
+    for cat in ("sqli", "cmdi", "ldapi", "xpathi", "pathtraver", "xss", "trustbound"):
+        assert "INJECTION-type" in PLAYBOOKS[cat]
+
+
+def test_alert_carries_only_its_own_playbook(bench):
+    model = ScriptedModel([verdict()])
+    _run(bench, model, case="BenchmarkTest00003")          # a hash case
+    msg = model.calls[0][1]["content"]
+    assert "WEAK-PRIMITIVE" in msg and "INJECTION-type" not in msg
+    assert "read it again" not in msg

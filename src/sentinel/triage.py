@@ -20,34 +20,83 @@ from sentinel.llm import ChatModel
 from sentinel.scan import Alert
 from sentinel.tools import TOOL_SPECS, ToolError, Workspace, numbered, parse_verdict
 
-PROMPT_VERSION = "triage-v3"
+PROMPT_VERSION = "triage-v4"
 MAX_STEPS = 8
 
 SYSTEM_PROMPT = """\
-You are an application-security engineer triaging static-analysis alerts for a Java web application.
-A scanner raised the alert below. Scanners over-report: your job is to decide whether the weakness is
-really there, so that developers only see real issues. Be rigorous, not optimistic: when the code
-really is unsafe, say true_positive.
+You are an application-security engineer triaging static-analysis alerts for a Java web application
+that runs in production. A scanner raised the alert you are given. Scanners over-report: decide whether
+the weakness is really there, so developers only see real issues. Be rigorous, not optimistic.
 
-How to decide:
-1. Injection-type alerts (SQL, command, LDAP, XPath, path traversal, XSS, trust boundary):
-   trace the value from the HTTP request (parameter, header, cookie, query string) to the sink.
-   It is a false positive if the value that reaches the sink is NOT attacker-controlled: e.g. it is
-   overwritten by a constant, chosen by a condition that is always true/false at runtime, taken from a
-   collection slot that holds a constant, or passed through real neutralisation (parameterised query,
-   proper encoding/escaping, strict allowlist). Evaluate constant expressions and branches yourself.
-   Also check HOW it reaches the sink: being part of the query/command/path/markup is what matters
-   (e.g. for Runtime.exec, a value passed only in the environment array does not inject a command).
-2. Weak crypto / hash / randomness / cookie alerts are NOT about taint: where the input data comes
-   from is irrelevant (hashing a constant with MD5 is still a weak-hash finding). Decide only whether
-   the weak primitive is ACTUALLY used at runtime —
-   algorithm names may come from resources/benchmark.properties; java.security.SecureRandom is strong,
-   java.util.Random and Math.random() are not; a cookie is secure only if setSecure(true) is called.
-3. Helper classes (helpers/...) may transform values; read them when the flow goes through one.
-
-The alert's source file is included below (no need to re-read it). Use the tools for helper classes
-and config, then call submit_verdict exactly once. Cite line numbers.
+Rules that always apply:
+- Judge the code as production code. "It is a test/demo/benchmark", "the data is not sensitive" or
+  "the result is never used" are NOT reasons for false_positive.
+- Follow the CHECKLIST in the alert: it is specific to this weakness type.
+- The alert includes the full source of the file (no need to read it again). Use the tools only for
+  helper classes (helpers/...) and config (resources/...), then call submit_verdict exactly once.
+- Tool arguments are JSON: plain strings only, no string concatenation. Cite line numbers.
 """
+
+_TAINT = """\
+This is an INJECTION-type weakness: it is real only if attacker-controlled data reaches the sink.
+1. Find the source (request parameter, header, cookie, query string, ...) and trace it to the sink.
+2. Evaluate constant expressions, branches and collection operations yourself. The alert is a
+   false_positive if the value that reaches the sink is a constant: overwritten by a constant, chosen
+   by a condition that is always true/false, or taken from a collection slot holding a constant.
+3. Check HOW it reaches the sink. {sink}
+4. Real neutralisation makes it a false_positive: {neutralise}
+5. If it still reaches the sink and is not neutralised: true_positive."""
+
+_PRIMITIVE = """\
+This is a WEAK-PRIMITIVE weakness: data flow is IRRELEVANT. Do not ask whether the input is
+attacker-controlled or constant; hashing/encrypting/generating from a constant is still the weakness.
+Answer one question: {question}
+If the value comes from a property (e.g. benchmarkprops.getProperty("hashAlg1", default)), read
+resources/benchmark.properties: the property value wins over the default if the key exists.
+{rule}"""
+
+PLAYBOOKS: dict[str, str] = {
+    "sqli": _TAINT.format(
+        sink="It must become part of the SQL text (concatenated into the query string).",
+        neutralise="it is bound only as a '?' parameter (setString etc.). Binding OTHER values as "
+                   "parameters does not protect a value that is concatenated into the SQL text."),
+    "cmdi": _TAINT.format(
+        sink="It must become part of the command or its arguments; a value passed only in the "
+             "environment array (envp) of Runtime.exec does not inject a command.",
+        neutralise="a strict allowlist of fixed values."),
+    "ldapi": _TAINT.format(sink="It must become part of the LDAP filter or DN.",
+                           neutralise="proper LDAP encoding of the value."),
+    "xpathi": _TAINT.format(sink="It must become part of the XPath expression text.",
+                            neutralise="a parameterised XPath (variable resolver) or strict allowlist."),
+    "pathtraver": _TAINT.format(sink="It must become part of a file path that is opened/created.",
+                                neutralise="canonicalisation plus a check that the path stays in a "
+                                           "base directory, or a strict allowlist."),
+    "xss": _TAINT.format(sink="It must be written into the HTTP response body.",
+                         neutralise="HTML encoding of the value before writing (e.g. ESAPI encoder, "
+                                    "Spring HtmlUtils.htmlEscape). The X-XSS-Protection header does not "
+                                    "count."),
+    "trustbound": _TAINT.format(
+        sink="It must be stored in the session (as attribute name OR value, even partially, e.g. "
+             "with a constant appended).",
+        neutralise="none — encoding or appending constants does not make untrusted data trusted; only "
+                   "a constant value is safe."),
+    "hash": _PRIMITIVE.format(
+        question="which hash algorithm is actually used at runtime?",
+        rule="MD2, MD4, MD5, SHA-1 (also written SHA1 or SHA) => true_positive. SHA-256, SHA-384, SHA-512, "
+             "SHA3-* => false_positive."),
+    "crypto": _PRIMITIVE.format(
+        question="which cipher/mode is actually used at runtime?",
+        rule="DES, DESede/3DES/TripleDES, RC2, RC4, Blowfish, or any ECB mode => true_positive. "
+             "AES with GCM/CCM/CBC/CTR => false_positive."),
+    "weakrand": _PRIMITIVE.format(
+        question="which random number generator actually produces the value?",
+        rule="java.util.Random, Math.random(), ThreadLocalRandom => true_positive. "
+             "java.security.SecureRandom => false_positive."),
+    "securecookie": _PRIMITIVE.format(
+        question="is the cookie that is added to the response marked secure?",
+        rule="setSecure(false) or no setSecure(true) before addCookie => true_positive. "
+             "setSecure(true) => false_positive."),
+}
 
 
 def strip_header(source: str) -> tuple[str, int]:
@@ -64,8 +113,8 @@ def alert_message(alert: Alert, case: Case, source: str) -> str:
     rules = "\n".join(
         f"- line {f.line}{'' if f.end_line == f.line else f'-{f.end_line}'}: [{f.rule_id}] {f.message}"
         for f in alert.findings)
-    return (f"ALERT {alert.key}\nWeakness: CWE-{alert.cwe} ({case.category})\nFile: {case.name}.java "
-            f"(read it again with path 'case')\nScanner findings:\n{rules}\n\n"
+    return (f"ALERT {alert.key}\nWeakness: CWE-{alert.cwe} ({case.category})\nFile: {case.name}.java\n"
+            f"Scanner findings:\n{rules}\n\nCHECKLIST:\n{PLAYBOOKS[case.category]}\n\n"
             f"Source of {case.name}.java (licence header omitted; original line numbers):\n"
             f"{numbered(*strip_header(source))}")
 
