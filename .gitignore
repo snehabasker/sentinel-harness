@@ -7,3 +7,4 @@ __pycache__/
 data/BenchmarkJava/
 data/scans/
 runs/*/transcripts.jsonl
+runs/*.log
