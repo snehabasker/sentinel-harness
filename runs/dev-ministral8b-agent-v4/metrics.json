@@ -1,0 +1,304 @@
+{
+  "cases": 470,
+  "coverage": {
+    "alerts": 429,
+    "triaged": 101
+  },
+  "min_confidence": 0.0,
+  "scanner": {
+    "tp": 78,
+    "fp": 23,
+    "fn": 131,
+    "tn": 238,
+    "tpr": 0.3732,
+    "fpr": 0.0881,
+    "precision": 0.7723,
+    "score": 0.2851
+  },
+  "scanner_plus_triage": {
+    "tp": 76,
+    "fp": 4,
+    "fn": 133,
+    "tn": 257,
+    "tpr": 0.3636,
+    "fpr": 0.0153,
+    "precision": 0.95,
+    "score": 0.3483
+  },
+  "false_alarms_removed": 0.8261,
+  "real_bugs_dropped": 2,
+  "statuses": {
+    "ok": 101
+  },
+  "per_category": {
+    "cmdi": {
+      "scanner": {
+        "tp": 6,
+        "fp": 6,
+        "fn": 7,
+        "tn": 8,
+        "tpr": 0.4615,
+        "fpr": 0.4286,
+        "precision": 0.5,
+        "score": 0.033
+      },
+      "triage": {
+        "tp": 5,
+        "fp": 1,
+        "fn": 8,
+        "tn": 13,
+        "tpr": 0.3846,
+        "fpr": 0.0714,
+        "precision": 0.8333,
+        "score": 0.3132
+      }
+    },
+    "crypto": {
+      "scanner": {
+        "tp": 12,
+        "fp": 0,
+        "fn": 0,
+        "tn": 37,
+        "tpr": 1.0,
+        "fpr": 0.0,
+        "precision": 1.0,
+        "score": 1.0
+      },
+      "triage": {
+        "tp": 12,
+        "fp": 0,
+        "fn": 0,
+        "tn": 37,
+        "tpr": 1.0,
+        "fpr": 0.0,
+        "precision": 1.0,
+        "score": 1.0
+      }
+    },
+    "hash": {
+      "scanner": {
+        "tp": 12,
+        "fp": 0,
+        "fn": 9,
+        "tn": 24,
+        "tpr": 0.5714,
+        "fpr": 0.0,
+        "precision": 1.0,
+        "score": 0.5714
+      },
+      "triage": {
+        "tp": 12,
+        "fp": 0,
+        "fn": 9,
+        "tn": 24,
+        "tpr": 0.5714,
+        "fpr": 0.0,
+        "precision": 1.0,
+        "score": 0.5714
+      }
+    },
+    "ldapi": {
+      "scanner": {
+        "tp": 8,
+        "fp": 4,
+        "fn": 0,
+        "tn": 0,
+        "tpr": 1.0,
+        "fpr": 1.0,
+        "precision": 0.6667,
+        "score": 0.0
+      },
+      "triage": {
+        "tp": 8,
+        "fp": 1,
+        "fn": 0,
+        "tn": 3,
+        "tpr": 1.0,
+        "fpr": 0.25,
+        "precision": 0.8889,
+        "score": 0.75
+      }
+    },
+    "pathtraver": {
+      "scanner": {
+        "tp": 9,
+        "fp": 3,
+        "fn": 7,
+        "tn": 7,
+        "tpr": 0.5625,
+        "fpr": 0.3,
+        "precision": 0.75,
+        "score": 0.2625
+      },
+      "triage": {
+        "tp": 9,
+        "fp": 0,
+        "fn": 7,
+        "tn": 10,
+        "tpr": 0.5625,
+        "fpr": 0.0,
+        "precision": 1.0,
+        "score": 0.5625
+      }
+    },
+    "securecookie": {
+      "scanner": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 14,
+        "tn": 7,
+        "tpr": 0.0,
+        "fpr": 0.0,
+        "precision": 0.0,
+        "score": 0.0
+      },
+      "triage": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 14,
+        "tn": 7,
+        "tpr": 0.0,
+        "fpr": 0.0,
+        "precision": 0.0,
+        "score": 0.0
+      }
+    },
+    "sqli": {
+      "scanner": {
+        "tp": 9,
+        "fp": 3,
+        "fn": 8,
+        "tn": 25,
+        "tpr": 0.5294,
+        "fpr": 0.1071,
+        "precision": 0.75,
+        "score": 0.4223
+      },
+      "triage": {
+        "tp": 9,
+        "fp": 2,
+        "fn": 8,
+        "tn": 26,
+        "tpr": 0.5294,
+        "fpr": 0.0714,
+        "precision": 0.8182,
+        "score": 0.458
+      }
+    },
+    "trustbound": {
+      "scanner": {
+        "tp": 12,
+        "fp": 0,
+        "fn": 12,
+        "tn": 7,
+        "tpr": 0.5,
+        "fpr": 0.0,
+        "precision": 1.0,
+        "score": 0.5
+      },
+      "triage": {
+        "tp": 12,
+        "fp": 0,
+        "fn": 12,
+        "tn": 7,
+        "tpr": 0.5,
+        "fpr": 0.0,
+        "precision": 1.0,
+        "score": 0.5
+      }
+    },
+    "weakrand": {
+      "scanner": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 66,
+        "tn": 88,
+        "tpr": 0.0,
+        "fpr": 0.0,
+        "precision": 0.0,
+        "score": 0.0
+      },
+      "triage": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 66,
+        "tn": 88,
+        "tpr": 0.0,
+        "fpr": 0.0,
+        "precision": 0.0,
+        "score": 0.0
+      }
+    },
+    "xpathi": {
+      "scanner": {
+        "tp": 4,
+        "fp": 1,
+        "fn": 0,
+        "tn": 3,
+        "tpr": 1.0,
+        "fpr": 0.25,
+        "precision": 0.8,
+        "score": 0.75
+      },
+      "triage": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 1,
+        "tn": 4,
+        "tpr": 0.75,
+        "fpr": 0.0,
+        "precision": 1.0,
+        "score": 0.75
+      }
+    },
+    "xss": {
+      "scanner": {
+        "tp": 6,
+        "fp": 6,
+        "fn": 8,
+        "tn": 32,
+        "tpr": 0.4286,
+        "fpr": 0.1579,
+        "precision": 0.5,
+        "score": 0.2707
+      },
+      "triage": {
+        "tp": 6,
+        "fp": 0,
+        "fn": 8,
+        "tn": 38,
+        "tpr": 0.4286,
+        "fpr": 0.0,
+        "precision": 1.0,
+        "score": 0.4286
+      }
+    }
+  },
+  "dropped_real": [
+    "BenchmarkTest01446",
+    "BenchmarkTest02100"
+  ],
+  "kept_false": [
+    "BenchmarkTest01309",
+    "BenchmarkTest01389",
+    "BenchmarkTest01791",
+    "BenchmarkTest02384"
+  ],
+  "cost": {
+    "alerts": 101,
+    "mean_steps": 1.84,
+    "median_seconds": 20.94,
+    "input_tokens": 481828,
+    "output_tokens": 56797,
+    "tool_errors": 6
+  },
+  "run": {
+    "model": "ollama:ministral-3:8b",
+    "mode": "agent",
+    "split": "dev",
+    "per_category": 12,
+    "categories": null,
+    "prompt_version": "triage-v4",
+    "scan": "data\\scans\\semgrep.json"
+  }
+}
