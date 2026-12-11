@@ -1,0 +1,9 @@
+{
+  "model": "ollama:ministral-3:8b",
+  "mode": "agent",
+  "split": "dev",
+  "per_category": 2,
+  "categories": null,
+  "prompt_version": "triage-v1",
+  "scan": "data\\scans\\semgrep.json"
+}
