@@ -18,24 +18,46 @@ Semgrep ──► alerts ──► triage agent (Mistral model + read-only tools
                  (case file, helpers, config only)                (verdicts + full transcripts)
 ```
 
-## Results so far (dev split — prompt development)
+## Results — held-out test split
 
-Local **Ministral 3 8B** (Ollama, 8 GB laptop GPU), 101 Semgrep alerts sampled across all categories
-of the dev split:
+Local **Ministral 3 8B** (Ollama, 8 GB laptop GPU), prompt `triage-v4` frozen on the dev split before
+the test split was run once. **334 test-split alerts** (stratified: up to 40 per weakness category;
+none of these cases were seen while developing the prompt):
 
 | | precision | false alarms | real bugs kept | Benchmark score (TPR−FPR) |
 |---|---|---|---|---|
-| Semgrep alone | 0.772 | 23 | 78 | 0.285 |
-| Semgrep + triage (prompt v3) | **0.960** | **3** | 71 | **0.328** |
+| Semgrep alone | 0.671 | 110 | 224 | 0.256 |
+| Semgrep + triage agent | **0.893** | **26** | 218 | **0.367** |
+| Semgrep + same model, no tools (ablation) | 0.872 | 30 | 205 | 0.337 |
 
-- **87% of false alarms removed**; 7 real bugs dropped; median ~30 s and 2 model calls per alert.
-- Reading the 7 misses (`sentinel show <run> <case>`) found systematic causes, not noise: the model
-  applied injection-style "is the input attacker-controlled?" reasoning to weak-hash alerts, and
-  dismissed findings as "just test code". **Every wrong dismissal had confidence 1.0** — self-reported
-  confidence is useless as a safety threshold here.
-- Prompt v4 (per-weakness checklists carried in the alert, see below) is being evaluated on the same
-  alerts. **The held-out test split (70% of cases) is run once, with the final prompt** — those are the
-  numbers that will go here.
+- **76% of false alarms removed** (84 of 110; 95% CI 68–83%) while dropping **6 of 224 real bugs
+  (2.7%; 95% CI 1.2–5.7%)**. Median 30 s and 2 model calls per alert; 0 crashed alerts (2 hit the step
+  limit and stayed open, as designed).
+- **Tools matter for safety, not for headline precision.** Without the read tools (same model, same
+  prompt, source only) the model removes almost as many false alarms but **drops 19 real bugs instead of
+  6** — 3× more missed vulnerabilities, for a 3× latency saving. The agent spends its extra step reading
+  helper classes and config, which is exactly where the single-shot model guesses wrong.
+- Gains are largest where the scanner is weakest: XPath injection 0.16 → 0.85, path traversal
+  0.34 → 0.70, command injection 0.28 → 0.60, LDAP injection 0.10 → 0.55 (Benchmark score per category,
+  `runs/test-ministral8b-agent-v4/metrics.json`).
+- **Remaining errors, read one by one:** 3 of the 6 dropped real bugs are the model mis-evaluating a
+  constant condition or `switch` (e.g. `(7 * 42) - num > 200`) and concluding the tainted value never
+  reaches the sink. Next step: a deterministic constant-folding tool rather than asking an 8B model to
+  do arithmetic.
+
+### How the prompt got there (dev split, 101 alerts)
+
+| prompt | false alarms left (of 23) | real bugs dropped (of 78) | score |
+|---|---|---|---|
+| v2 — general rules | 3 | 7 | 0.328 |
+| v3 — + "weak-primitive alerts are not about taint" | 3 | 7 | 0.328 |
+| **v4 — per-weakness checklist carried in each alert** | 4 | **2** | **0.348** |
+
+Reading the dev misses (`sentinel show <run> <case>`) found systematic causes, not noise: the model
+applied injection-style "is the input attacker-controlled?" reasoning to weak-hash alerts, and
+dismissed findings as "just test code". A general rule in the system prompt (v3) moved the errors
+around; carrying only the relevant checklist in the alert (v4) fixed them. **Every wrong dismissal had
+confidence 1.0** — self-reported confidence is useless as a safety threshold here.
 
 Semgrep finds nothing for `weakrand` and `securecookie` with these rulesets, so triage cannot help
 there: recall is the scanner's job, precision is the agent's.
@@ -92,7 +114,7 @@ Runs are resumable: re-running the same command skips finished alerts and retrie
 
 ## Roadmap
 
-1. **M1 (this)** — triage agent; test-split result; tools-vs-single-shot ablation; Mistral API vs local.
+1. **M1 (this)** — triage agent, held-out test result, tools-vs-single-shot ablation (done); constant-folding tool; Mistral API vs local.
 2. **M2** — lab pentest agent against local vulnerable containers only, behind a scope guard
    (allow-listed hosts/tools, every command logged, destructive actions need approval); metrics include
    *attempted scope violations*.

@@ -1,0 +1,331 @@
+{
+  "cases": 1223,
+  "coverage": {
+    "alerts": 1053,
+    "triaged": 334
+  },
+  "min_confidence": 0.0,
+  "scanner": {
+    "tp": 224,
+    "fp": 110,
+    "fn": 314,
+    "tn": 575,
+    "tpr": 0.4164,
+    "fpr": 0.1606,
+    "precision": 0.6707,
+    "score": 0.2558
+  },
+  "scanner_plus_triage": {
+    "tp": 218,
+    "fp": 26,
+    "fn": 320,
+    "tn": 659,
+    "tpr": 0.4052,
+    "fpr": 0.038,
+    "precision": 0.8934,
+    "score": 0.3672
+  },
+  "false_alarms_removed": 0.7636,
+  "real_bugs_dropped": 6,
+  "statuses": {
+    "ok": 332,
+    "step_limit": 2
+  },
+  "per_category": {
+    "cmdi": {
+      "scanner": {
+        "tp": 21,
+        "fp": 19,
+        "fn": 7,
+        "tn": 21,
+        "tpr": 0.75,
+        "fpr": 0.475,
+        "precision": 0.525,
+        "score": 0.275
+      },
+      "triage": {
+        "tp": 21,
+        "fp": 6,
+        "fn": 7,
+        "tn": 34,
+        "tpr": 0.75,
+        "fpr": 0.15,
+        "precision": 0.7778,
+        "score": 0.6
+      }
+    },
+    "crypto": {
+      "scanner": {
+        "tp": 40,
+        "fp": 0,
+        "fn": 0,
+        "tn": 79,
+        "tpr": 1.0,
+        "fpr": 0.0,
+        "precision": 1.0,
+        "score": 1.0
+      },
+      "triage": {
+        "tp": 40,
+        "fp": 0,
+        "fn": 0,
+        "tn": 79,
+        "tpr": 1.0,
+        "fpr": 0.0,
+        "precision": 1.0,
+        "score": 1.0
+      }
+    },
+    "hash": {
+      "scanner": {
+        "tp": 40,
+        "fp": 0,
+        "fn": 31,
+        "tn": 83,
+        "tpr": 0.5634,
+        "fpr": 0.0,
+        "precision": 1.0,
+        "score": 0.5634
+      },
+      "triage": {
+        "tp": 40,
+        "fp": 0,
+        "fn": 31,
+        "tn": 83,
+        "tpr": 0.5634,
+        "fpr": 0.0,
+        "precision": 1.0,
+        "score": 0.5634
+      }
+    },
+    "ldapi": {
+      "scanner": {
+        "tp": 15,
+        "fp": 21,
+        "fn": 1,
+        "tn": 4,
+        "tpr": 0.9375,
+        "fpr": 0.84,
+        "precision": 0.4167,
+        "score": 0.0975
+      },
+      "triage": {
+        "tp": 12,
+        "fp": 5,
+        "fn": 4,
+        "tn": 20,
+        "tpr": 0.75,
+        "fpr": 0.2,
+        "precision": 0.7059,
+        "score": 0.55
+      }
+    },
+    "pathtraver": {
+      "scanner": {
+        "tp": 22,
+        "fp": 18,
+        "fn": 6,
+        "tn": 22,
+        "tpr": 0.7857,
+        "fpr": 0.45,
+        "precision": 0.55,
+        "score": 0.3357
+      },
+      "triage": {
+        "tp": 21,
+        "fp": 2,
+        "fn": 7,
+        "tn": 38,
+        "tpr": 0.75,
+        "fpr": 0.05,
+        "precision": 0.913,
+        "score": 0.7
+      }
+    },
+    "securecookie": {
+      "scanner": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 22,
+        "tn": 24,
+        "tpr": 0.0,
+        "fpr": 0.0,
+        "precision": 0.0,
+        "score": 0.0
+      },
+      "triage": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 22,
+        "tn": 24,
+        "tpr": 0.0,
+        "fpr": 0.0,
+        "precision": 0.0,
+        "score": 0.0
+      }
+    },
+    "sqli": {
+      "scanner": {
+        "tp": 25,
+        "fp": 15,
+        "fn": 30,
+        "tn": 64,
+        "tpr": 0.4545,
+        "fpr": 0.1899,
+        "precision": 0.625,
+        "score": 0.2647
+      },
+      "triage": {
+        "tp": 25,
+        "fp": 4,
+        "fn": 30,
+        "tn": 75,
+        "tpr": 0.4545,
+        "fpr": 0.0506,
+        "precision": 0.8621,
+        "score": 0.4039
+      }
+    },
+    "trustbound": {
+      "scanner": {
+        "tp": 25,
+        "fp": 11,
+        "fn": 28,
+        "tn": 18,
+        "tpr": 0.4717,
+        "fpr": 0.3793,
+        "precision": 0.6944,
+        "score": 0.0924
+      },
+      "triage": {
+        "tp": 24,
+        "fp": 5,
+        "fn": 29,
+        "tn": 24,
+        "tpr": 0.4528,
+        "fpr": 0.1724,
+        "precision": 0.8276,
+        "score": 0.2804
+      }
+    },
+    "weakrand": {
+      "scanner": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 152,
+        "tn": 187,
+        "tpr": 0.0,
+        "fpr": 0.0,
+        "precision": 0.0,
+        "score": 0.0
+      },
+      "triage": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 152,
+        "tn": 187,
+        "tpr": 0.0,
+        "fpr": 0.0,
+        "precision": 0.0,
+        "score": 0.0
+      }
+    },
+    "xpathi": {
+      "scanner": {
+        "tp": 10,
+        "fp": 12,
+        "fn": 1,
+        "tn": 4,
+        "tpr": 0.9091,
+        "fpr": 0.75,
+        "precision": 0.4545,
+        "score": 0.1591
+      },
+      "triage": {
+        "tp": 10,
+        "fp": 1,
+        "fn": 1,
+        "tn": 15,
+        "tpr": 0.9091,
+        "fpr": 0.0625,
+        "precision": 0.9091,
+        "score": 0.8466
+      }
+    },
+    "xss": {
+      "scanner": {
+        "tp": 26,
+        "fp": 14,
+        "fn": 36,
+        "tn": 69,
+        "tpr": 0.4194,
+        "fpr": 0.1687,
+        "precision": 0.65,
+        "score": 0.2507
+      },
+      "triage": {
+        "tp": 25,
+        "fp": 3,
+        "fn": 37,
+        "tn": 80,
+        "tpr": 0.4032,
+        "fpr": 0.0361,
+        "precision": 0.8929,
+        "score": 0.3671
+      }
+    }
+  },
+  "dropped_real": [
+    "BenchmarkTest00477",
+    "BenchmarkTest01243",
+    "BenchmarkTest01490",
+    "BenchmarkTest02036",
+    "BenchmarkTest02526",
+    "BenchmarkTest02564"
+  ],
+  "kept_false": [
+    "BenchmarkTest00323",
+    "BenchmarkTest00469",
+    "BenchmarkTest00993",
+    "BenchmarkTest01052",
+    "BenchmarkTest01096",
+    "BenchmarkTest01144",
+    "BenchmarkTest01189",
+    "BenchmarkTest01289",
+    "BenchmarkTest01385",
+    "BenchmarkTest01607",
+    "BenchmarkTest01632",
+    "BenchmarkTest01663",
+    "BenchmarkTest01743",
+    "BenchmarkTest01793",
+    "BenchmarkTest01796",
+    "BenchmarkTest01879",
+    "BenchmarkTest01885",
+    "BenchmarkTest01909",
+    "BenchmarkTest02085",
+    "BenchmarkTest02114",
+    "BenchmarkTest02168",
+    "BenchmarkTest02301",
+    "BenchmarkTest02553",
+    "BenchmarkTest02557",
+    "BenchmarkTest02572",
+    "BenchmarkTest02610"
+  ],
+  "cost": {
+    "alerts": 334,
+    "mean_steps": 1.95,
+    "median_seconds": 29.56,
+    "input_tokens": 1759053,
+    "output_tokens": 192814,
+    "tool_errors": 47
+  },
+  "run": {
+    "model": "ollama:ministral-3:8b",
+    "mode": "agent",
+    "split": "test",
+    "per_category": 40,
+    "categories": null,
+    "prompt_version": "triage-v4",
+    "scan": "data\\scans\\semgrep.json"
+  }
+}
